@@ -7,5 +7,15 @@ resource "azurerm_security_center_storage_defender" "security_center_storage_def
   override_subscription_settings_enabled      = each.value.override_subscription_settings_enabled
   scan_results_event_grid_topic_id            = each.value.scan_results_event_grid_topic_id
   sensitive_data_discovery_enabled            = each.value.sensitive_data_discovery_enabled
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
