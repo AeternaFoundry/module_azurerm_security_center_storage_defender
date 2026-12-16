@@ -33,11 +33,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.security_center_storage_defenders : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.security_center_storage_defenders : (
         v.malware_scanning_on_upload_cap_gb_per_month == null || ((v.malware_scanning_on_upload_cap_gb_per_month >= 1) || (contains([-1], v.malware_scanning_on_upload_cap_gb_per_month)))
       )
     ])
     error_message = "any of: must be at least 1; must be one of: -1"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
